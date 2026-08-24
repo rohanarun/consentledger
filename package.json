@@ -1,6 +1,6 @@
 {
   "name": "@managed-oss/consentledger",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Versioned privacy policies, cryptographic receipts, bounded scans, and cited consent explanations.",
   "type": "module",
   "license": "MIT",
