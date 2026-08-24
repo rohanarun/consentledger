@@ -1,0 +1,821 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "productVersion": "0.1.0",
+    "backendRelease": "v0.4.2",
+    "backendCommit": "20c4a704c77cbbbff1da995e1d91b937625a8aa4",
+    "backendSourceSnapshotSha256": "d0b7b1079d4924eb7369c788a979a707d45bb63470290e6ac33ee5662d78f69f",
+    "generatedAt": "2026-08-24T00:00:00.000Z",
+    "generator": "managed-oss-cloud/scripts/generate-product-repositories.mjs"
+  },
+  "product": {
+    "slug": "consentledger",
+    "command": "consentledger",
+    "mcpPrefix": "consentledger",
+    "environmentPrefix": "CONSENTLEDGER",
+    "name": "ConsentLedger",
+    "tagline": "Versioned privacy policies, cryptographic receipts, bounded scans, and cited consent explanations.",
+    "repository": "https://github.com/rohanarun/consentledger",
+    "license": "MIT",
+    "accent": "#5ee0b7",
+    "accentDark": "#197458"
+  },
+  "module": {
+    "id": "consent",
+    "category": "Privacy operations",
+    "description": "Versioned consent policies, bounded resource scans, domain proof, append-only choice receipts, and evidence-first privacy operations.",
+    "minimumHostedPlan": "starter",
+    "resourceClass": "shared",
+    "recordTypes": [
+      "site",
+      "scan-run",
+      "resource-observation",
+      "service",
+      "purpose",
+      "policy-revision",
+      "consent-receipt",
+      "alert"
+    ],
+    "aiCapabilities": [
+      "suggest evidence-backed classification",
+      "explain policy drift",
+      "draft unreviewed descriptions"
+    ],
+    "scaleGuidance": "Use Scale for many domains, frequent scans, large bounded exports, or long receipt retention.",
+    "externalUsage": [
+      "customer-selected CDN",
+      "customer-selected geolocation",
+      "customer-selected scanning proxy"
+    ]
+  },
+  "backend": {
+    "defaultUrl": "https://cloud.getsupers.com",
+    "workspaceEndpoint": "/api/suite/workspace",
+    "actionEndpointPattern": "/api/suite/modules/consent/actions/{actionId}",
+    "authentication": "Bearer API token",
+    "databaseBoundary": "All shared database access and tenant isolation remain behind the managed-oss-cloud API."
+  },
+  "cleanRoom": {
+    "statement": "Original clean-room implementation of the privacy operations software category, designed and written independently.",
+    "sourceBoundary": "Public category behavior informed requirements; implementation and product identity are original."
+  },
+  "actions": [
+    {
+      "id": "site-create",
+      "moduleId": "consent",
+      "title": "Create consent site",
+      "description": "Create an unconfigured privacy site before binding and proving its production domain.",
+      "operation": "create",
+      "recordType": "site",
+      "titleField": "name",
+      "resultingState": "unconfigured",
+      "requiredFields": [
+        "name"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent site name, stored as non-empty plain text.",
+            "examples": [
+              "Sample Consent site name"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_site_create",
+      "productMcpToolName": "consentledger_site_create",
+      "productCliExample": "consentledger action site-create '{\"name\":\"Sample Consent site name\"}'",
+      "exampleInput": {
+        "name": "Sample Consent site name"
+      }
+    },
+    {
+      "id": "site-configure",
+      "moduleId": "consent",
+      "title": "Configure consent site",
+      "description": "Bind a canonical hostname and explicit no-location fallback to a consent site and issue a DNS proof challenge.",
+      "operation": "command",
+      "recordType": "site",
+      "requiredFields": [
+        "siteId",
+        "domain",
+        "fallbackBehavior"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "siteId",
+          "domain",
+          "fallbackBehavior"
+        ],
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent site UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Canonical public hostname without a scheme or path.",
+            "examples": [
+              "app.example.com"
+            ],
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$",
+            "maxLength": 253
+          },
+          "fallbackBehavior": {
+            "type": "string",
+            "minLength": 1,
+            "description": "No-location fallback behavior.",
+            "examples": [
+              "essential-only"
+            ],
+            "enum": [
+              "essential-only",
+              "prompt-before-optional"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_site_configure",
+      "productMcpToolName": "consentledger_site_configure",
+      "productCliExample": "consentledger action site-configure '{\"siteId\":\"00000000-0000-4000-8000-000000000001\",\"domain\":\"app.example.com\",\"fallbackBehavior\":\"essential-only\"}'",
+      "exampleInput": {
+        "siteId": "00000000-0000-4000-8000-000000000001",
+        "domain": "app.example.com",
+        "fallbackBehavior": "essential-only"
+      }
+    },
+    {
+      "id": "domain-verify",
+      "moduleId": "consent",
+      "title": "Verify consent domain",
+      "description": "Resolve the configured DNS TXT challenge and record its evidence without accepting client-asserted ownership.",
+      "operation": "command",
+      "recordType": "site",
+      "requiredFields": [
+        "siteId"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "siteId"
+        ],
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent site UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_domain_verify",
+      "productMcpToolName": "consentledger_domain_verify",
+      "productCliExample": "consentledger action domain-verify '{\"siteId\":\"00000000-0000-4000-8000-000000000001\"}'",
+      "exampleInput": {
+        "siteId": "00000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "id": "scan-start",
+      "moduleId": "consent",
+      "title": "Start consent resource scan",
+      "description": "Queue a bounded same-domain scan after rejecting private-network and out-of-scope targets.",
+      "operation": "command",
+      "recordType": "scan-run",
+      "requiredFields": [
+        "siteId",
+        "urls"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "siteId",
+          "urls"
+        ],
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent site UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "urls": {
+            "type": "array",
+            "description": "One to fifty public same-domain scan URLs; normalized duplicates are accepted and deduplicated.",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Public HTTP or HTTPS URL.",
+              "examples": [
+                "https://example.com/page"
+              ],
+              "format": "uri",
+              "pattern": "^https?://"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "examples": [
+              [
+                "https://example.com/privacy"
+              ]
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_scan_start",
+      "productMcpToolName": "consentledger_scan_start",
+      "productCliExample": "consentledger action scan-start '{\"siteId\":\"00000000-0000-4000-8000-000000000001\",\"urls\":[\"https://example.com/privacy\"]}'",
+      "exampleInput": {
+        "siteId": "00000000-0000-4000-8000-000000000001",
+        "urls": [
+          "https://example.com/privacy"
+        ]
+      }
+    },
+    {
+      "id": "policy-draft",
+      "moduleId": "consent",
+      "title": "Draft consent policy",
+      "description": "Create a content-addressed policy revision from reviewed purposes and services.",
+      "operation": "command",
+      "recordType": "policy-revision",
+      "requiredFields": [
+        "siteId",
+        "purposes",
+        "services",
+        "fallbackBehavior",
+        "locale"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "siteId",
+          "purposes",
+          "services",
+          "fallbackBehavior",
+          "locale"
+        ],
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent site UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "purposes": {
+            "type": "array",
+            "description": "Reviewed consent purposes.",
+            "items": {
+              "type": "object",
+              "description": "Immutable consent purpose snapshot.",
+              "required": [
+                "key",
+                "label",
+                "description",
+                "required"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Stable purpose key.",
+                  "examples": [
+                    "essential-service"
+                  ],
+                  "pattern": "^[a-z][a-z0-9-]{1,63}$",
+                  "maxLength": 64
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Human-readable purpose label.",
+                  "examples": [
+                    "Essential service"
+                  ],
+                  "maxLength": 120
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Plain-language purpose description.",
+                  "examples": [
+                    "Required to provide the requested service."
+                  ],
+                  "maxLength": 1000
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "Whether this purpose is essential and cannot be disabled.",
+                  "examples": [
+                    true
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "examples": [
+                {
+                  "key": "essential-service",
+                  "label": "Essential service",
+                  "description": "Required to provide the requested service.",
+                  "required": true
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "examples": [
+              [
+                {
+                  "key": "essential-service",
+                  "label": "Essential service",
+                  "description": "Required to provide the requested service.",
+                  "required": true
+                }
+              ]
+            ]
+          },
+          "services": {
+            "type": "array",
+            "description": "Reviewed services bound to declared purposes.",
+            "items": {
+              "type": "object",
+              "description": "Immutable service snapshot bound to declared purposes.",
+              "required": [
+                "key",
+                "label",
+                "description",
+                "purposeKeys"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Stable service key.",
+                  "examples": [
+                    "session-service"
+                  ],
+                  "pattern": "^[a-z][a-z0-9-]{1,63}$",
+                  "maxLength": 64
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Human-readable service label.",
+                  "examples": [
+                    "Session service"
+                  ],
+                  "maxLength": 160
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Plain-language service description.",
+                  "examples": [
+                    "Maintains the signed-in session."
+                  ],
+                  "maxLength": 1000
+                },
+                "purposeKeys": {
+                  "type": "array",
+                  "description": "Declared purpose keys used by the service.",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Purpose key.",
+                    "examples": [
+                      "essential-service"
+                    ],
+                    "pattern": "^[a-z][a-z0-9-]{1,63}$",
+                    "maxLength": 64
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "examples": [
+                    [
+                      "essential-service"
+                    ]
+                  ]
+                },
+                "resourceRules": {
+                  "type": "array",
+                  "description": "Optional bounded resource-matching rules.",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Resource rule.",
+                    "examples": [
+                      "cdn.example.com/*"
+                    ],
+                    "maxLength": 500
+                  },
+                  "minItems": 0,
+                  "maxItems": 100,
+                  "examples": [
+                    [
+                      "cdn.example.com/*"
+                    ]
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "examples": [
+                {
+                  "key": "session-service",
+                  "label": "Session service",
+                  "description": "Maintains the signed-in session.",
+                  "purposeKeys": [
+                    "essential-service"
+                  ]
+                }
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 200,
+            "examples": [
+              [
+                {
+                  "key": "session-service",
+                  "label": "Session service",
+                  "description": "Maintains the signed-in session.",
+                  "purposeKeys": [
+                    "essential-service"
+                  ]
+                }
+              ]
+            ]
+          },
+          "fallbackBehavior": {
+            "type": "string",
+            "minLength": 1,
+            "description": "No-location fallback behavior.",
+            "examples": [
+              "essential-only"
+            ],
+            "enum": [
+              "essential-only",
+              "prompt-before-optional"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1,
+            "description": "BCP 47-style locale identifier.",
+            "examples": [
+              "en-US"
+            ],
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
+            "maxLength": 35
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_policy_draft",
+      "productMcpToolName": "consentledger_policy_draft",
+      "productCliExample": "consentledger action policy-draft '{\"siteId\":\"00000000-0000-4000-8000-000000000001\",\"purposes\":[{\"key\":\"essential-service\",\"label\":\"Essential service\",\"description\":\"Required to provide the requested service.\",\"required\":true}],\"services\":[{\"key\":\"session-service\",\"label\":\"Session service\",\"description\":\"Maintains the signed-in session.\",\"purposeKeys\":[\"essential-service\"]}],\"fallbackBehavior\":\"essential-only\",\"locale\":\"en-US\"}'",
+      "exampleInput": {
+        "siteId": "00000000-0000-4000-8000-000000000001",
+        "purposes": [
+          {
+            "key": "essential-service",
+            "label": "Essential service",
+            "description": "Required to provide the requested service.",
+            "required": true
+          }
+        ],
+        "services": [
+          {
+            "key": "session-service",
+            "label": "Session service",
+            "description": "Maintains the signed-in session.",
+            "purposeKeys": [
+              "essential-service"
+            ]
+          }
+        ],
+        "fallbackBehavior": "essential-only",
+        "locale": "en-US"
+      }
+    },
+    {
+      "id": "policy-approve",
+      "moduleId": "consent",
+      "title": "Approve consent policy",
+      "description": "Approve the exact immutable policy content hash without publishing it.",
+      "operation": "command",
+      "recordType": "policy-revision",
+      "requiredFields": [
+        "revisionId",
+        "contentHash"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "revisionId",
+          "contentHash"
+        ],
+        "properties": {
+          "revisionId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent policy revision UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "contentHash": {
+            "type": "string",
+            "minLength": 64,
+            "description": "Lowercase SHA-256 digest of the exact reviewed content.",
+            "examples": [
+              "0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_policy_approve",
+      "productMcpToolName": "consentledger_policy_approve",
+      "productCliExample": "consentledger action policy-approve '{\"revisionId\":\"00000000-0000-4000-8000-000000000001\",\"contentHash\":\"0000000000000000000000000000000000000000000000000000000000000000\"}'",
+      "exampleInput": {
+        "revisionId": "00000000-0000-4000-8000-000000000001",
+        "contentHash": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "policy-publish",
+      "moduleId": "consent",
+      "title": "Publish consent policy",
+      "description": "Activate an approved revision only for a proven domain, with exact-hash and idempotency enforcement.",
+      "operation": "command",
+      "recordType": "policy-revision",
+      "requiredFields": [
+        "revisionId",
+        "contentHash",
+        "idempotencyKey"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "revisionId",
+          "contentHash",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "revisionId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent policy revision UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "contentHash": {
+            "type": "string",
+            "minLength": 64,
+            "description": "Lowercase SHA-256 digest of the exact reviewed content.",
+            "examples": [
+              "0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "pattern": "^[a-f0-9]{64}$",
+            "maxLength": 64
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Caller-generated idempotency key for replay-safe mutation.",
+            "examples": [
+              "request.sample-0001"
+            ],
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_policy_publish",
+      "productMcpToolName": "consentledger_policy_publish",
+      "productCliExample": "consentledger action policy-publish '{\"revisionId\":\"00000000-0000-4000-8000-000000000001\",\"contentHash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"idempotencyKey\":\"request.sample-0001\"}'",
+      "exampleInput": {
+        "revisionId": "00000000-0000-4000-8000-000000000001",
+        "contentHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "idempotencyKey": "request.sample-0001"
+      }
+    },
+    {
+      "id": "choice-record",
+      "moduleId": "consent",
+      "title": "Record consent choice",
+      "description": "Append a site-scoped pseudonymous choice receipt for the active policy without storing the raw visitor key.",
+      "operation": "command",
+      "recordType": "consent-receipt",
+      "requiredFields": [
+        "siteId",
+        "revisionId",
+        "visitorKey",
+        "decisions"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "siteId",
+          "revisionId",
+          "visitorKey",
+          "decisions"
+        ],
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consent site UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "revisionId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Active published policy revision UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          },
+          "visitorKey": {
+            "type": "string",
+            "minLength": 16,
+            "description": "Site-local visitor key containing at least sixteen characters of entropy.",
+            "examples": [
+              "visitor-7f9182bd4ac6"
+            ],
+            "maxLength": 512
+          },
+          "decisions": {
+            "type": "array",
+            "description": "Exactly one decision for each policy purpose.",
+            "items": {
+              "type": "object",
+              "description": "One explicit decision for a declared consent purpose.",
+              "required": [
+                "key",
+                "allowed"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Purpose key.",
+                  "examples": [
+                    "essential-service"
+                  ],
+                  "pattern": "^[a-z][a-z0-9-]{1,63}$",
+                  "maxLength": 64
+                },
+                "allowed": {
+                  "type": "boolean",
+                  "description": "Whether the visitor allowed the purpose.",
+                  "examples": [
+                    true
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "examples": [
+                {
+                  "key": "essential-service",
+                  "allowed": true
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "examples": [
+              [
+                {
+                  "key": "essential-service",
+                  "allowed": true
+                }
+              ]
+            ]
+          },
+          "gpc": {
+            "type": "boolean",
+            "description": "Optional observed Global Privacy Control signal.",
+            "examples": [
+              false
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "write",
+      "backendMcpToolName": "consent_choice_record",
+      "productMcpToolName": "consentledger_choice_record",
+      "productCliExample": "consentledger action choice-record '{\"siteId\":\"00000000-0000-4000-8000-000000000001\",\"revisionId\":\"00000000-0000-4000-8000-000000000001\",\"visitorKey\":\"visitor-7f9182bd4ac6\",\"decisions\":[{\"key\":\"essential-service\",\"allowed\":true}]}'",
+      "exampleInput": {
+        "siteId": "00000000-0000-4000-8000-000000000001",
+        "revisionId": "00000000-0000-4000-8000-000000000001",
+        "visitorKey": "visitor-7f9182bd4ac6",
+        "decisions": [
+          {
+            "key": "essential-service",
+            "allowed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "finding-suggest",
+      "moduleId": "consent",
+      "title": "Suggest resource classification",
+      "description": "Queue a cited classification suggestion for one observed resource; it cannot publish or alter evidence.",
+      "operation": "ai",
+      "goalField": "instruction",
+      "requiredFields": [
+        "instruction",
+        "observationId"
+      ],
+      "engine": "legacy",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "instruction",
+          "observationId"
+        ],
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Instruction for a proposal-only model run.",
+            "examples": [
+              "Explain the reviewed evidence without adding unsupported facts."
+            ]
+          },
+          "observationId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Observed consent resource UUID.",
+            "examples": [
+              "00000000-0000-4000-8000-000000000001"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requiredScope": "ai",
+      "backendMcpToolName": "consent_finding_suggest",
+      "productMcpToolName": "consentledger_finding_suggest",
+      "productCliExample": "consentledger action finding-suggest '{\"instruction\":\"Explain the reviewed evidence without adding unsupported facts.\",\"observationId\":\"00000000-0000-4000-8000-000000000001\"}'",
+      "exampleInput": {
+        "instruction": "Explain the reviewed evidence without adding unsupported facts.",
+        "observationId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  ]
+}
