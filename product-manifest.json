@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "release": {
-    "productVersion": "0.1.1",
+    "productVersion": "0.2.0",
     "backendRelease": "v0.4.2",
     "backendCommit": "20c4a704c77cbbbff1da995e1d91b937625a8aa4",
     "backendSourceSnapshotSha256": "d0b7b1079d4924eb7369c788a979a707d45bb63470290e6ac33ee5662d78f69f",
@@ -58,6 +58,182 @@
   "cleanRoom": {
     "statement": "Original clean-room implementation of the privacy operations software category, designed and written independently.",
     "sourceBoundary": "Public category behavior informed requirements; implementation and product identity are original."
+  },
+  "experience": {
+    "releaseBoundary": "Complete for every typed action declared by this product manifest; it does not claim feature parity with unrelated third-party products.",
+    "headline": "Versioned privacy policies",
+    "primaryActionId": "site-create",
+    "quickActionIds": [
+      "site-create",
+      "site-configure",
+      "domain-verify",
+      "scan-start"
+    ],
+    "navigation": [
+      "Overview",
+      "Records",
+      "Workflows",
+      "AI assistance",
+      "Settings"
+    ],
+    "workflowGroups": [
+      {
+        "name": "Create and capture",
+        "actionIds": [
+          "site-create",
+          "site-configure",
+          "scan-start",
+          "policy-draft",
+          "choice-record"
+        ]
+      },
+      {
+        "name": "Review and approve",
+        "actionIds": [
+          "domain-verify",
+          "policy-approve",
+          "policy-publish"
+        ]
+      },
+      {
+        "name": "AI assistance",
+        "actionIds": [
+          "finding-suggest"
+        ]
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Typed actions",
+        "value": 9
+      },
+      {
+        "label": "Record types",
+        "value": 8
+      },
+      {
+        "label": "AI workflows",
+        "value": 0
+      },
+      {
+        "label": "Review gates",
+        "value": 3
+      }
+    ],
+    "sampleRecords": [
+      {
+        "id": "demo-consent-01",
+        "moduleId": "consent",
+        "recordType": "site",
+        "title": "Site Launch",
+        "state": "active",
+        "createdAt": "2026-08-18T13:30:00.000Z",
+        "updatedAt": "2026-08-25T13:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "verified",
+          "nextStep": "Create consent site"
+        }
+      },
+      {
+        "id": "demo-consent-02",
+        "moduleId": "consent",
+        "recordType": "scan-run",
+        "title": "Scan Run Operations",
+        "state": "in review",
+        "createdAt": "2026-08-19T13:30:00.000Z",
+        "updatedAt": "2026-08-25T12:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "current",
+          "nextStep": "Configure consent site"
+        }
+      },
+      {
+        "id": "demo-consent-03",
+        "moduleId": "consent",
+        "recordType": "resource-observation",
+        "title": "Resource Observation Evidence",
+        "state": "ready",
+        "createdAt": "2026-08-20T13:30:00.000Z",
+        "updatedAt": "2026-08-25T11:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "current",
+          "nextStep": "Verify consent domain"
+        }
+      },
+      {
+        "id": "demo-consent-04",
+        "moduleId": "consent",
+        "recordType": "service",
+        "title": "Service Review",
+        "state": "scheduled",
+        "createdAt": "2026-08-21T13:30:00.000Z",
+        "updatedAt": "2026-08-25T10:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "verified",
+          "nextStep": "Start consent resource scan"
+        }
+      },
+      {
+        "id": "demo-consent-05",
+        "moduleId": "consent",
+        "recordType": "purpose",
+        "title": "Purpose Pilot",
+        "state": "draft",
+        "createdAt": "2026-08-22T13:30:00.000Z",
+        "updatedAt": "2026-08-25T09:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "current",
+          "nextStep": "Draft consent policy"
+        }
+      },
+      {
+        "id": "demo-consent-06",
+        "moduleId": "consent",
+        "recordType": "policy-revision",
+        "title": "Policy Revision Archive",
+        "state": "complete",
+        "createdAt": "2026-08-23T13:30:00.000Z",
+        "updatedAt": "2026-08-25T08:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "current",
+          "nextStep": "Approve consent policy"
+        }
+      },
+      {
+        "id": "demo-consent-07",
+        "moduleId": "consent",
+        "recordType": "consent-receipt",
+        "title": "Consent Receipt Launch",
+        "state": "active",
+        "createdAt": "2026-08-24T13:30:00.000Z",
+        "updatedAt": "2026-08-25T07:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "verified",
+          "nextStep": "Publish consent policy"
+        }
+      },
+      {
+        "id": "demo-consent-08",
+        "moduleId": "consent",
+        "recordType": "alert",
+        "title": "Alert Operations",
+        "state": "in review",
+        "createdAt": "2026-08-25T13:30:00.000Z",
+        "updatedAt": "2026-08-25T06:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "current",
+          "nextStep": "Record consent choice"
+        }
+      }
+    ]
   },
   "actions": [
     {
