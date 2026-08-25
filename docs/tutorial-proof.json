@@ -1,0 +1,169 @@
+{
+  "schema": "managed-oss-functional-tutorial.v1",
+  "product": {
+    "slug": "consentledger",
+    "name": "ConsentLedger",
+    "moduleId": "consent",
+    "version": "0.3.1",
+    "manifestSha256": "c0d9bb27d308adf0cc227d62805eb3bdd065d700ceb6ad2e7445193ed6a66f10"
+  },
+  "backend": {
+    "release": "v0.4.4",
+    "commit": "148abce99b91d8b9fdc8aa41c3f0eba283796db4"
+  },
+  "testedAt": "2026-08-25T21:53:46.607Z",
+  "browser": {
+    "engine": "Chromium",
+    "version": "151.0.7922.174",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "functionalProof": {
+    "action": {
+      "id": "site-create",
+      "title": "Create consent site",
+      "httpStatus": 200
+    },
+    "record": {
+      "id": "62bd05cc-1700-4f43-9b69-98b686965c3c",
+      "recordType": "site",
+      "title": "ConsentLedger tutorial workspace",
+      "state": "unconfigured"
+    },
+    "detail": {
+      "httpStatus": 200,
+      "matched": true
+    },
+    "assertions": [
+      "browser-authenticated-real-backend",
+      "guided-form-submitted",
+      "action-http-200",
+      "durable-record-returned",
+      "record-detail-http-200",
+      "exact-record-reopened-in-ui"
+    ]
+  },
+  "timeline": [
+    {
+      "stepId": "overview",
+      "observedLabel": "Meet ConsentLedger",
+      "observedFact": "Open the real ConsentLedger workspace and identify its core workflow.",
+      "startMs": 0,
+      "endMs": 2250
+    },
+    {
+      "stepId": "connect",
+      "observedLabel": "Connect the workspace",
+      "observedFact": "Authenticate this browser to the isolated shared backend and load durable records.",
+      "startMs": 2250,
+      "endMs": 5375
+    },
+    {
+      "stepId": "configure",
+      "observedLabel": "Create consent site",
+      "observedFact": "Complete the guided, contract-validated form for the product's primary workflow.",
+      "startMs": 5375,
+      "endMs": 7875
+    },
+    {
+      "stepId": "execute",
+      "observedLabel": "Run the real workflow",
+      "observedFact": "Submit the action to the shared backend and require a successful durable result.",
+      "startMs": 7875,
+      "endMs": 10375
+    },
+    {
+      "stepId": "inspect",
+      "observedLabel": "Inspect the saved record",
+      "observedFact": "Search the product record view and reopen the exact record returned by the workflow.",
+      "startMs": 10375,
+      "endMs": 17000
+    }
+  ],
+  "explanation": {
+    "title": "Creating a Consent Site in ConsentLedger",
+    "summary": "Learn how to connect your workspace, configure and create a new consent site, and inspect the resulting durable record in ConsentLedger.",
+    "cues": [
+      {
+        "stepId": "overview",
+        "startMs": 0,
+        "endMs": 2250,
+        "label": "Meet ConsentLedger",
+        "subtitle": "View the ConsentLedger overview and versioned privacy policies dashboard."
+      },
+      {
+        "stepId": "connect",
+        "startMs": 2250,
+        "endMs": 5375,
+        "label": "Connect workspace",
+        "subtitle": "Connect the private workspace to authenticate and load records."
+      },
+      {
+        "stepId": "configure",
+        "startMs": 5375,
+        "endMs": 7875,
+        "label": "Configure consent site",
+        "subtitle": "Enter the site name to prepare a new consent site record."
+      },
+      {
+        "stepId": "execute",
+        "startMs": 7875,
+        "endMs": 10375,
+        "label": "Run workflow",
+        "subtitle": "Submit the workflow and review the successful creation response."
+      },
+      {
+        "stepId": "inspect",
+        "startMs": 10375,
+        "endMs": 17000,
+        "label": "Inspect created record",
+        "subtitle": "Locate and open the new consent site record in the records list."
+      }
+    ],
+    "generation": {
+      "provider": "OpenRouter",
+      "model": "google/gemini-3.7-flash",
+      "requestedModel": "google/gemini-3.7-flash",
+      "responseModel": "google/gemini-3.7-flash",
+      "responseId": "gen-1787694821-Duyuc2mmGzhi5PuJeQVj",
+      "responseCreatedAt": "2026-08-25T21:53:41.000Z",
+      "input": {
+        "rawVideoSha256": "0576947cbf0ea8db8c648f2bca0e1db93ef52e9a072ff16820a18a312068b386",
+        "workflowFactsSha256": "d2150398ae14d5b2593eed0c17f96fcb549e0c5056b660c718eedbf24c44b415"
+      },
+      "usage": {
+        "promptTokens": 1564,
+        "completionTokens": 914,
+        "totalTokens": 2478
+      }
+    }
+  },
+  "video": {
+    "raw": {
+      "sha256": "0576947cbf0ea8db8c648f2bca0e1db93ef52e9a072ff16820a18a312068b386",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 17,
+      "sizeBytes": 340947
+    },
+    "final": {
+      "file": "docs/tutorial.mp4",
+      "sha256": "24b69ac0abfb192b9f045d44d600165e6ebec38581d7ad04ed0835d0c03f4c16",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 17,
+      "sizeBytes": 352815
+    },
+    "subtitles": {
+      "file": "docs/tutorial.srt",
+      "sha256": "bfca5425ff15cd7575fa505bd5e89bf0064a7d942371d4a3c66acc848aca4f23",
+      "format": "SubRip"
+    },
+    "overlaysBurnedIn": true,
+    "silent": true
+  }
+}
